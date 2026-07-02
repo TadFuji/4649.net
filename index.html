@@ -24,12 +24,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --rotate-speed-1: 8s;
-            --rotate-speed-2: 12s;
-            --bg-hue: 0deg;
-        }
-
         * {
             margin: 0;
             padding: 0;
@@ -41,8 +35,8 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            filter: hue-rotate(var(--bg-hue));
-            transition: filter 2s ease-in-out;
+            background: #050008;
+            touch-action: none;
         }
 
         body {
@@ -50,90 +44,43 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            background: #0a0a0a;
         }
 
-        /* サイケデリック背景 */
-        .psychedelic-bg {
+        #gl {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             z-index: 0;
-            overflow: hidden;
+            display: block;
         }
 
-        /* 複数のグラデーション層 */
-        .gradient-layer {
-            position: absolute;
+        /* WebGL 非対応環境用フォールバック */
+        .fallback-bg {
+            display: none;
+            position: fixed;
+            inset: -50%;
             width: 200%;
             height: 200%;
-            top: -50%;
-            left: -50%;
+            z-index: 0;
             background: conic-gradient(from 0deg,
-                    #ff006e,
-                    #8338ec,
-                    #3a86ff,
-                    #06ffa5,
-                    #ffbe0b,
-                    #fb5607,
-                    #ff006e);
-            animation: rotate var(--rotate-speed-1) linear infinite;
-            opacity: 0.7;
+                    #ff006e, #8338ec, #3a86ff, #06ffa5, #ffbe0b, #fb5607, #ff006e);
+            animation: rotate 10s linear infinite;
+            filter: blur(60px);
         }
 
-        .gradient-layer:nth-child(2) {
-            background: conic-gradient(from 180deg,
-                    #00f5d4,
-                    #9b5de5,
-                    #f15bb5,
-                    #fee440,
-                    #00bbf9,
-                    #00f5d4);
-            animation: rotate var(--rotate-speed-2) linear infinite reverse;
-            opacity: 0.5;
-            mix-blend-mode: screen;
+        .no-webgl .fallback-bg {
+            display: block;
         }
 
-        .gradient-layer:nth-child(3) {
-            background: radial-gradient(circle at center,
-                    transparent 0%,
-                    transparent 30%,
-                    rgba(0, 0, 0, 0.3) 70%,
-                    rgba(0, 0, 0, 0.8) 100%);
-            animation: pulse 4s ease-in-out infinite;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
+        .no-webgl #gl {
+            display: none;
         }
 
-        /* 波紋エフェクト */
-        .ripple {
-            position: absolute;
-            border-radius: 50%;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            animation: ripple 6s linear infinite;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        .ripple:nth-child(4) {
-            animation-delay: 0s;
-        }
-
-        .ripple:nth-child(5) {
-            animation-delay: 1.5s;
-        }
-
-        .ripple:nth-child(6) {
-            animation-delay: 3s;
-        }
-
-        .ripple:nth-child(7) {
-            animation-delay: 4.5s;
+        @keyframes rotate {
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         /* メインテキスト */
@@ -142,62 +89,66 @@
             z-index: 10;
             text-align: center;
             user-select: none;
+            pointer-events: none;
         }
 
-        .domain {
-            font-size: clamp(3rem, 15vw, 12rem);
-            font-weight: 900;
-            color: #fff;
-            text-shadow:
-                0 0 20px rgba(255, 255, 255, 0.8),
-                0 0 40px rgba(255, 0, 110, 0.6),
-                0 0 60px rgba(131, 56, 236, 0.4),
-                0 0 80px rgba(58, 134, 255, 0.3);
-            letter-spacing: 0.05em;
-            animation: glow 3s ease-in-out infinite alternate, float 6s ease-in-out infinite;
-        }
-
-        .subtitle {
-            font-size: clamp(1rem, 4vw, 2.5rem);
-            font-weight: 700;
-            color: rgba(255, 255, 255, 0.7);
-            margin-top: 1rem;
-            letter-spacing: 0.3em;
-            animation: fadeInUp 1s ease-out 0.5s both, shimmer 4s linear infinite;
-            background: linear-gradient(90deg,
-                    rgba(255, 255, 255, 0.6),
-                    rgba(255, 255, 255, 1),
-                    rgba(255, 255, 255, 0.6));
-            background-size: 200% 100%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* グラスカード */
         .glass-card {
             background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(14px) saturate(1.4);
+            -webkit-backdrop-filter: blur(14px) saturate(1.4);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 40px;
             padding: 4rem 6rem;
             box-shadow:
                 0 25px 50px -12px rgba(0, 0, 0, 0.5),
                 inset 0 0 20px rgba(255, 255, 255, 0.05);
-            perspective: 1000px;
-            transition: transform 0.2s ease-out;
             transform-style: preserve-3d;
+            will-change: transform;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
         }
 
-        .domain,
+        .domain {
+            font-size: clamp(3rem, 15vw, 12rem);
+            font-weight: 900;
+            color: #fff;
+            mix-blend-mode: screen;
+            text-shadow:
+                0 0 20px rgba(255, 255, 255, 0.8),
+                0 0 60px rgba(131, 56, 236, 0.5),
+                0 0 90px rgba(58, 134, 255, 0.4);
+            letter-spacing: 0.05em;
+            animation: glow 3s ease-in-out infinite alternate;
+            transform: translateZ(60px);
+        }
+
         .subtitle {
-            transform: translateZ(50px);
-            /* 浮き出し効果 */
+            font-size: clamp(1rem, 4vw, 2.5rem);
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 1rem;
+            letter-spacing: 0.3em;
+            transform: translateZ(30px);
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        .hint {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            pointer-events: none;
+            transition: opacity 2s ease;
+        }
+
+        .hint.hide {
+            opacity: 0;
         }
 
         @media (max-width: 768px) {
@@ -208,174 +159,40 @@
             }
         }
 
-        /* アニメーション定義 */
-        @keyframes rotate {
-            from {
-                transform: rotate(0deg);
-            }
-
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.7;
-            }
-        }
-
-        @keyframes ripple {
-            0% {
-                width: 0;
-                height: 0;
-                opacity: 0.8;
-            }
-
-            100% {
-                width: 150vmax;
-                height: 150vmax;
-                opacity: 0;
-            }
-        }
-
         @keyframes glow {
             from {
                 text-shadow:
                     0 0 20px rgba(255, 255, 255, 0.8),
-                    0 0 40px rgba(255, 0, 110, 0.6),
-                    0 0 60px rgba(131, 56, 236, 0.4),
-                    0 0 80px rgba(58, 134, 255, 0.3);
+                    0 0 60px rgba(131, 56, 236, 0.5),
+                    0 0 90px rgba(58, 134, 255, 0.4);
             }
 
             to {
                 text-shadow:
                     0 0 30px rgba(255, 255, 255, 1),
-                    0 0 60px rgba(6, 255, 165, 0.7),
-                    0 0 90px rgba(255, 190, 11, 0.5),
-                    0 0 120px rgba(251, 86, 7, 0.4);
-            }
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-10px);
+                    0 0 70px rgba(6, 255, 165, 0.6),
+                    0 0 110px rgba(251, 86, 7, 0.5);
             }
         }
 
         @keyframes fadeInUp {
             from {
                 opacity: 0;
-                transform: translateY(20px);
+                transform: translateZ(30px) translateY(20px);
             }
 
             to {
                 opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes shimmer {
-            0% {
-                background-position: -200% 0;
-            }
-
-            100% {
-                background-position: 200% 0;
-            }
-        }
-
-        /* ノイズオーバーレイ */
-        .noise {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 5;
-            opacity: 0.03;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-        }
-
-        /* マウスフォロワー（PC用） */
-        .cursor-glow {
-            position: fixed;
-            width: 300px;
-            height: 300px;
-            background: radial-gradient(circle,
-                    rgba(255, 255, 255, 0.15) 0%,
-                    transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 3;
-            transform: translate(-50%, -50%);
-            transition: opacity 0.3s ease;
-            opacity: 0;
-        }
-
-        @media (hover: hover) {
-            .cursor-glow {
-                opacity: 1;
-            }
-        }
-
-        /* スターダスト（パーティクル） */
-        .particle {
-            position: fixed;
-            pointer-events: none;
-            background: #fff;
-            border-radius: 50%;
-            z-index: 4;
-            animation: particleFade 1.5s ease-out forwards;
-        }
-
-        @keyframes particleFade {
-            0% {
-                transform: translate(-50%, -50%) scale(1);
-                opacity: 0.8;
-                filter: brightness(2);
-            }
-
-            100% {
-                transform: translate(-50%, -50%) scale(0);
-                opacity: 0;
+                transform: translateZ(30px) translateY(0);
             }
         }
     </style>
 </head>
 
 <body>
-    <!-- サイケデリック背景 -->
-    <div class="psychedelic-bg">
-        <div class="gradient-layer"></div>
-        <div class="gradient-layer"></div>
-        <div class="gradient-layer"></div>
-        <div class="ripple"></div>
-        <div class="ripple"></div>
-        <div class="ripple"></div>
-        <div class="ripple"></div>
-    </div>
+    <div class="fallback-bg"></div>
+    <canvas id="gl"></canvas>
 
-    <!-- ノイズオーバーレイ -->
-    <div class="noise"></div>
-
-    <!-- マウスフォロワー -->
-    <div class="cursor-glow" id="cursorGlow"></div>
-
-    <!-- メインコンテンツ -->
     <div class="main-text">
         <div class="glass-card" id="glassCard">
             <h1 class="domain">4649.net</h1>
@@ -383,145 +200,448 @@
         </div>
     </div>
 
+    <div class="hint" id="hint">うごかして、かきまぜて、クリックして</div>
+
     <script>
-        // 設定
-        const cursorGlow = document.getElementById('cursorGlow');
-        const glassCard = document.getElementById('glassCard');
-        const root = document.documentElement;
+        (function () {
+            'use strict';
 
-        let mouseX = 0, mouseY = 0;
-        let lastX = 0, lastY = 0;
-        let currentX = 0, currentY = 0;
-        let velocity = 0;
-        let smoothVelocity = 0;
+            const canvas = document.getElementById('gl');
+            const glassCard = document.getElementById('glassCard');
+            const hint = document.getElementById('hint');
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // マウス移動検知
-        document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-
-            // 3D Tilt 計算
-            if (window.innerWidth > 768) {
-                const centerX = window.innerWidth / 2;
-                const centerY = window.innerHeight / 2;
-                const rotateX = (centerY - mouseY) / 20; // 傾き強度
-                const rotateY = (mouseX - centerX) / 20;
-
-                glassCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            let gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+            const isGL2 = !!gl;
+            if (!gl) gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+            if (!gl) {
+                document.body.classList.add('no-webgl');
+                return;
             }
 
-            // スターダスト生成
-            createParticle(e.clientX, e.clientY);
-        });
+            // ---------- shaders ----------
 
-        function createParticle(x, y) {
-            // パフォーマンスのため頻度を制限
-            if (Math.random() > 0.3) return;
+            const VERT = `
+attribute vec2 aPos;
+varying vec2 vUv;
+void main(){
+    vUv = aPos * 0.5 + 0.5;
+    gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
 
-            const p = document.createElement('div');
-            p.className = 'particle';
+            // simplex noise: Ashima Arts / Stefan Gustavson (MIT)
+            const NOISE = `
+vec3 mod289(vec3 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
+vec4 mod289(vec4 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
+vec4 permute(vec4 x){ return mod289(((x*34.0)+1.0)*x); }
+vec4 taylorInvSqrt(vec4 r){ return 1.79284291400159 - 0.85373472095314 * r; }
+float snoise(vec3 v){
+    const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+    vec3 i  = floor(v + dot(v, C.yyy));
+    vec3 x0 = v - i + dot(i, C.xxx);
+    vec3 g = step(x0.yzx, x0.xyz);
+    vec3 l = 1.0 - g;
+    vec3 i1 = min(g.xyz, l.zxy);
+    vec3 i2 = max(g.xyz, l.zxy);
+    vec3 x1 = x0 - i1 + C.xxx;
+    vec3 x2 = x0 - i2 + C.yyy;
+    vec3 x3 = x0 - D.yyy;
+    i = mod289(i);
+    vec4 p = permute(permute(permute(
+              i.z + vec4(0.0, i1.z, i2.z, 1.0))
+            + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+            + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+    float n_ = 0.142857142857;
+    vec3 ns = n_ * D.wyz - D.xzx;
+    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+    vec4 x_ = floor(j * ns.z);
+    vec4 y_ = floor(j - 7.0 * x_);
+    vec4 x = x_ * ns.x + ns.yyyy;
+    vec4 y = y_ * ns.x + ns.yyyy;
+    vec4 h = 1.0 - abs(x) - abs(y);
+    vec4 b0 = vec4(x.xy, y.xy);
+    vec4 b1 = vec4(x.zw, y.zw);
+    vec4 s0 = floor(b0)*2.0 + 1.0;
+    vec4 s1 = floor(b1)*2.0 + 1.0;
+    vec4 sh = -step(h, vec4(0.0));
+    vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+    vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+    vec3 p0 = vec3(a0.xy, h.x);
+    vec3 p1 = vec3(a0.zw, h.y);
+    vec3 p2 = vec3(a1.xy, h.z);
+    vec3 p3 = vec3(a1.zw, h.w);
+    vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+    p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+    vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+    m = m * m;
+    return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+}`;
 
-            // サイズのランダム化
-            const size = Math.random() * 6 + 2;
-            p.style.width = size + 'px';
-            p.style.height = size + 'px';
+            // simulation pass: feedback advection = 前フレームの絵をカールノイズ流で
+            // 歪めて重ね続ける → 本物の絵の具のように混ざっていく
+            const SIM_FRAG = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uPrev;
+uniform float uTime;
+uniform float uAspect;
+uniform vec2 uMouse;
+uniform vec2 uMouseVel;
+uniform float uBurst;
+uniform float uChaos;
+${NOISE}
+float psi(vec2 q, float t){
+    float n = snoise(vec3(q*1.4, t*0.12)) * 0.62;
+    n += snoise(vec3(q*3.1 + n*1.8, t*0.19)) * 0.30;
+    n += snoise(vec3(q*6.3 - n*2.5, t*0.27)) * 0.16;
+    return n;
+}
+vec2 curl(vec2 q, float t){
+    const float e = 0.025;
+    float dx = psi(q + vec2(e, 0.0), t) - psi(q - vec2(e, 0.0), t);
+    float dy = psi(q + vec2(0.0, e), t) - psi(q - vec2(0.0, e), t);
+    return vec2(dy, -dx) / (2.0 * e);
+}
+vec3 palette(float h){
+    return 0.5 + 0.5 * cos(6.28318 * (h + vec3(0.0, 0.33, 0.67)));
+}
+void main(){
+    float t = uTime;
+    vec2 p = vec2(vUv.x * uAspect, vUv.y);
+    vec2 mp = vec2(uMouse.x * uAspect, uMouse.y);
+    float md = distance(p, mp);
 
-            // 位置のランダムな微調整
-            const offsetX = (Math.random() - 0.5) * 20;
-            const offsetY = (Math.random() - 0.5) * 20;
-            p.style.left = (x + offsetX) + 'px';
-            p.style.top = (y + offsetY) + 'px';
+    vec2 vel = curl(p * (1.0 + uChaos * 0.7), t) * (0.0028 + uChaos * 0.0045);
 
-            // 色のバリエーション（時間帯テーマに合わせる）
-            p.style.background = `hsl(${Math.random() * 60 + (parseInt(getComputedStyle(root).getPropertyValue('--bg-hue')) || 0)}, 100%, 80%)`;
+    vec2 c = p - vec2(uAspect * 0.5, 0.5);
+    vel += vec2(-c.y, c.x) * (0.0012 * sin(t * 0.21) + uChaos * 0.001);
 
-            document.body.appendChild(p);
+    vel += uMouseVel * vec2(uAspect, 1.0) * exp(-md * md * 30.0) * 1.4;
 
-            // アニメーション終了後に削除
-            setTimeout(() => {
-                p.remove();
-            }, 1500);
-        }
+    vel += normalize(p - mp + 0.00001) * uBurst * exp(-md * md * 8.0) * 0.02;
 
-        // タイムアウトで傾きをリセット
-        document.addEventListener('mouseleave', () => {
-            glassCard.style.transform = `rotateX(0deg) rotateY(0deg)`;
-        });
+    vec2 uvBack = vUv - vel * vec2(1.0 / uAspect, 1.0);
+    vec3 col = texture2D(uPrev, uvBack).rgb;
 
-        // モバイル・パララックス (ジャイロセンサー)
-        if (window.DeviceOrientationEvent) {
-            window.addEventListener('deviceorientation', (e) => {
-                // beta (前後傾き), gamma (左右傾き)
-                const rotateX = e.beta ? Math.max(-15, Math.min(15, e.beta / 4 - 10)) : 0;
-                const rotateY = e.gamma ? Math.max(-15, Math.min(15, e.gamma / 4)) : 0;
+    col = mix(col, col.gbr, 0.006 + uChaos * 0.03);
 
-                // モバイルの場合はTiltをセンサーに任せる
-                if (window.innerWidth <= 768) {
-                    glassCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    col *= 0.988;
+    col -= 0.0005;
 
-                    // 背景もわずかにずらす
-                    const bgShiftX = rotateY * 2;
-                    const bgShiftY = rotateX * 2;
-                    document.querySelector('.psychedelic-bg').style.transform = `translate(${bgShiftX}px, ${bgShiftY}px) scale(1.1)`;
+    // 攪拌（バイリニア補間・チャネル回転）で失われる彩度を毎フレーム少し戻す
+    float gray = (col.r + col.g + col.b) / 3.0;
+    col = mix(vec3(gray), col, 1.02);
+
+    // 環境インク: ノイズ場そのものを薄く着色し続け、画面全体を常に満たす
+    float amb = snoise(vec3(p * 2.2, t * 0.1));
+    col += palette(t * 0.02 + amb * 0.35 + vUv.x * 0.2) * (0.5 + 0.5 * amb) * 0.006;
+
+    for (int i = 0; i < 4; i++) {
+        float fi = float(i);
+        float tt = t * 0.33 + fi * 1.571;
+        vec2 ep = vec2(
+            uAspect * (0.5 + 0.36 * sin(tt * 0.74 + fi * 1.7) + 0.09 * sin(tt * 1.71)),
+            0.5 + 0.36 * cos(tt * 0.92 + fi * 2.4) + 0.09 * cos(tt * 1.31));
+        float d = distance(p, ep);
+        col += palette(t * 0.045 + fi * 0.27) * exp(-d * d * 150.0) * 0.09;
+    }
+
+    float mstr = clamp(length(uMouseVel) * 80.0, 0.4, 1.8) + uBurst * 1.2;
+    col += palette(t * 0.13 + md * 2.0) * exp(-md * md * 120.0) * mstr * 0.5;
+
+    gl_FragColor = vec4(clamp(col, 0.0, 1.25), 1.0);
+}`;
+
+            // display pass: 多層パララックス + 勾配法線ライティング + 色収差 + 呼吸ズーム
+            const SHOW_FRAG = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uDye;
+uniform vec2 uTexel;
+uniform float uTime;
+uniform vec2 uPar;
+uniform float uChaos;
+float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main(){
+    float zoom = 1.06 + 0.05 * sin(uTime * 0.4) + uChaos * 0.06 * sin(uTime * 1.3);
+    vec2 uv = (vUv - 0.5) / zoom + 0.5;
+
+    float h0 = lum(texture2D(uDye, uv).rgb);
+
+    vec3 col = vec3(0.0);
+    float wsum = 0.0;
+    for (int i = 0; i < 4; i++) {
+        float depth = float(i) / 3.0 - 0.5;
+        vec2 ouv = uv + uPar * depth * (0.028 + h0 * 0.05);
+        float w = 1.1 - abs(depth);
+        col += texture2D(uDye, ouv).rgb * w;
+        wsum += w;
+    }
+    col /= wsum;
+
+    float hx = lum(texture2D(uDye, uv + vec2(uTexel.x, 0.0)).rgb)
+             - lum(texture2D(uDye, uv - vec2(uTexel.x, 0.0)).rgb);
+    float hy = lum(texture2D(uDye, uv + vec2(0.0, uTexel.y)).rgb)
+             - lum(texture2D(uDye, uv - vec2(0.0, uTexel.y)).rgb);
+    vec3 n = normalize(vec3(-hx * 7.0, -hy * 7.0, 1.0));
+    vec3 ldir = normalize(vec3(cos(uTime * 0.5) * 0.6, sin(uTime * 0.37) * 0.6, 0.8));
+    float diff = max(dot(n, ldir), 0.0);
+    vec3 vdir = normalize(vec3(-uPar, 1.0));
+    float spec = pow(max(dot(n, normalize(ldir + vdir)), 0.0), 28.0);
+
+    vec2 ca = n.xy * 0.005 + uPar * 0.004;
+    col.r = mix(col.r, texture2D(uDye, uv + ca).r, 0.6);
+    col.b = mix(col.b, texture2D(uDye, uv - ca).b, 0.6);
+
+    vec3 bg = mix(vec3(0.03, 0.0, 0.09), vec3(0.0, 0.03, 0.12), uv.y);
+    vec3 outc = bg + col * (0.75 + 0.75 * diff) + vec3(spec) * 0.7;
+
+    // トーンマップ: ハイライトを滑らかに圧縮して白飛びを防ぐ
+    outc = 1.0 - exp(-outc * 1.35);
+
+    vec2 q = vUv - 0.5;
+    outc *= 1.0 - dot(q, q) * 0.55;
+    outc += (hash(vUv * vec2(1920.0, 1080.0) + fract(uTime)) - 0.5) * 0.035;
+
+    gl_FragColor = vec4(outc, 1.0);
+}`;
+
+            // ---------- GL setup ----------
+
+            function compile(type, src) {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, src);
+                gl.compileShader(s);
+                if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                    console.error('shader:', gl.getShaderInfoLog(s));
+                    return null;
                 }
+                return s;
+            }
+
+            function makeProgram(fragSrc) {
+                const p = gl.createProgram();
+                gl.attachShader(p, compile(gl.VERTEX_SHADER, VERT));
+                gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fragSrc));
+                gl.linkProgram(p);
+                if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+                    console.error('link:', gl.getProgramInfoLog(p));
+                    return null;
+                }
+                return p;
+            }
+
+            const simProg = makeProgram(SIM_FRAG);
+            const showProg = makeProgram(SHOW_FRAG);
+            if (!simProg || !showProg) {
+                document.body.classList.add('no-webgl');
+                return;
+            }
+
+            const quad = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+            function bindQuad(prog) {
+                const loc = gl.getAttribLocation(prog, 'aPos');
+                gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+                gl.enableVertexAttribArray(loc);
+                gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+            }
+
+            function uniforms(prog, names) {
+                const u = {};
+                names.forEach(n => u[n] = gl.getUniformLocation(prog, n));
+                return u;
+            }
+            const simU = uniforms(simProg, ['uPrev', 'uTime', 'uAspect', 'uMouse', 'uMouseVel', 'uBurst', 'uChaos']);
+            const showU = uniforms(showProg, ['uDye', 'uTexel', 'uTime', 'uPar', 'uChaos']);
+
+            // half-float が使えれば滑らかな混色、ダメなら 8bit にフォールバック
+            let useHalf = isGL2 && !!gl.getExtension('EXT_color_buffer_float');
+
+            let simW, simH, read, write;
+
+            function createTarget(w, h) {
+                const tex = gl.createTexture();
+                gl.bindTexture(gl.TEXTURE_2D, tex);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                if (useHalf) {
+                    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+                } else {
+                    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+                }
+                const fbo = gl.createFramebuffer();
+                gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+                gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+                const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+                gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                return { tex, fbo, ok };
+            }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.round(innerWidth * dpr);
+                canvas.height = Math.round(innerHeight * dpr);
+                const aspect = canvas.width / canvas.height;
+                const long = 640; // ponytail: 固定シミュ解像度。重い端末が出たら適応品質に
+                if (aspect >= 1) {
+                    simW = long;
+                    simH = Math.max(64, Math.round(long / aspect));
+                } else {
+                    simW = Math.max(64, Math.round(long * aspect));
+                    simH = long;
+                }
+                read = createTarget(simW, simH);
+                if (!read.ok && useHalf) {
+                    useHalf = false;
+                    read = createTarget(simW, simH);
+                }
+                write = createTarget(simW, simH);
+            }
+            resize();
+            addEventListener('resize', resize);
+
+            // ---------- input ----------
+
+            const mouse = { x: 0.5, y: 0.5 };       // 現在位置 (uv)
+            const target = { x: 0.5, y: 0.5 };      // 追従目標
+            let prevX = 0.5, prevY = 0.5;
+            let velX = 0, velY = 0;                 // 平滑化した速度
+            let chaos = 0, burst = 0;
+            let tiltX = 0, tiltY = 0;
+            let lastInput = -1e9; // 初回から自動操縦でインクを撒いておく
+            let interacted = false;
+
+            addEventListener('pointermove', (e) => {
+                const nx = e.clientX / innerWidth;
+                const ny = 1.0 - e.clientY / innerHeight;
+                // カオス度: 実際のポインタ速度で上昇 → 動かすほど画面が狂っていく
+                const d = Math.hypot(nx - target.x, ny - target.y);
+                chaos = Math.min(1, chaos + d * 1.2);
+                target.x = nx;
+                target.y = ny;
+                lastInput = performance.now();
+                if (!interacted) { interacted = true; hint.classList.add('hide'); }
+            });
+
+            const subtitles = ['よろしくねっ', 'ヨロシクネッ', 'YOROSHIKU', '🌈', '4649.net', '✨'];
+            let subIndex = 0;
+            const subtitleEl = document.querySelector('.subtitle');
+
+            addEventListener('pointerdown', (e) => {
+                burst = 1.0;
+                chaos = Math.min(1, chaos + 0.2);
+                target.x = e.clientX / innerWidth;
+                target.y = 1.0 - e.clientY / innerHeight;
+                lastInput = performance.now();
+                subIndex = (subIndex + 1) % subtitles.length;
+                subtitleEl.textContent = subtitles[subIndex];
+                // iOS はジャイロ利用に明示的な許可が必要
+                if (typeof DeviceOrientationEvent !== 'undefined' &&
+                    typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    DeviceOrientationEvent.requestPermission().catch(() => { });
+                }
+            });
+
+            addEventListener('deviceorientation', (e) => {
+                if (e.gamma == null) return;
+                tiltX = Math.max(-0.6, Math.min(0.6, e.gamma / 45));
+                tiltY = Math.max(-0.6, Math.min(0.6, (e.beta - 40) / 45));
             }, true);
-        }
 
-        // 時間帯に応じた色の変化 (24時間で色相が1回転)
-        function updateTimeTheme() {
-            const now = new Date();
-            const minutesPassed = now.getHours() * 60 + now.getMinutes();
-            const hueShift = (minutesPassed / 1440) * 360;
-            root.style.setProperty('--bg-hue', `${hueShift}deg`);
-        }
-        updateTimeTheme();
-        setInterval(updateTimeTheme, 60000); // 1分ごとに更新
+            setTimeout(() => hint.classList.add('hide'), 9000);
 
-        function animate() {
-            // スムーズな追従
-            currentX += (mouseX - currentX) * 0.08;
-            currentY += (mouseY - currentY) * 0.08;
+            // ---------- loop ----------
 
-            cursorGlow.style.left = currentX + 'px';
-            cursorGlow.style.top = currentY + 'px';
+            let time = 0;
+            let lastT = performance.now();
+            const tScale = reduced ? 0.35 : 1.0;
 
-            // 速度の計算
-            const dx = mouseX - lastX;
-            const dy = mouseY - lastY;
-            velocity = Math.sqrt(dx * dx + dy * dy);
+            function step(dt) {
+                time += dt * tScale;
 
-            // 速度を滑らかにする
-            smoothVelocity += (velocity - smoothVelocity) * 0.05;
+                // 3秒操作がなければ自動操縦（リサージュ曲線で勝手にかき混ぜる）
+                if (!reduced && performance.now() - lastInput > 3000) {
+                    const tt = time * 0.55;
+                    target.x = 0.5 + 0.33 * Math.sin(tt * 0.9) + 0.1 * Math.sin(tt * 2.3);
+                    target.y = 0.5 + 0.33 * Math.cos(tt * 0.7) + 0.1 * Math.cos(tt * 1.9);
+                }
 
-            // 速度に応じてアニメーション速度を変える (速い -> 秒数が短くなる)
-            const speed1 = Math.max(2, 8 - (smoothVelocity / 10));
-            const speed2 = Math.max(3, 12 - (smoothVelocity / 8));
+                mouse.x += (target.x - mouse.x) * 0.14;
+                mouse.y += (target.y - mouse.y) * 0.14;
+                velX += ((mouse.x - prevX) - velX) * 0.5;
+                velY += ((mouse.y - prevY) - velY) * 0.5;
+                prevX = mouse.x;
+                prevY = mouse.y;
+                // 1フレームでの過大な変位はシミュレーションを壊すため上限を設ける
+                const vm = Math.hypot(velX, velY);
+                if (vm > 0.025) { velX *= 0.025 / vm; velY *= 0.025 / vm; }
 
-            root.style.setProperty('--rotate-speed-1', `${speed1}s`);
-            root.style.setProperty('--rotate-speed-2', `${speed2}s`);
+                chaos *= 0.995;
+                if (reduced) chaos = Math.min(chaos, 0.3);
+                burst *= 0.93;
 
-            lastX = mouseX;
-            lastY = mouseY;
+                gl.bindFramebuffer(gl.FRAMEBUFFER, write.fbo);
+                gl.viewport(0, 0, simW, simH);
+                gl.useProgram(simProg);
+                bindQuad(simProg);
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, read.tex);
+                gl.uniform1i(simU.uPrev, 0);
+                gl.uniform1f(simU.uTime, time);
+                gl.uniform1f(simU.uAspect, simW / simH);
+                gl.uniform2f(simU.uMouse, mouse.x, mouse.y);
+                gl.uniform2f(simU.uMouseVel, velX, velY);
+                gl.uniform1f(simU.uBurst, burst);
+                gl.uniform1f(simU.uChaos, chaos);
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+                const tmp = read; read = write; write = tmp;
+            }
 
-            requestAnimationFrame(animate);
-        }
-        animate();
+            // 検証用: ?warp=N で N ステップ (1/60s刻み) 先の状態から開始
+            const warp = parseInt(new URLSearchParams(location.search).get('warp') || '0', 10) || 0;
+            for (let i = 0; i < Math.min(warp, 7200); i++) step(1 / 60);
 
-        // タップ/クリックでサブタイトル変更
-        const subtitles = ['よろしくねっ', 'ヨロシクネッ', 'YOROSHIKU', '🌈', '4649.net', '✨'];
-        let currentIndex = 0;
-        const subtitleEl = document.querySelector('.subtitle');
+            function frame(now) {
+                const dt = Math.min((now - lastT) / 1000, 0.05);
+                lastT = now;
+                step(dt);
 
-        document.addEventListener('click', () => {
-            currentIndex = (currentIndex + 1) % subtitles.length;
-            subtitleEl.style.animation = 'none';
-            subtitleEl.offsetHeight; // reflow
-            subtitleEl.textContent = subtitles[currentIndex];
-            subtitleEl.style.animation = 'fadeInUp 0.5s ease-out, shimmer 4s linear infinite';
-        });
+                // --- display pass ---
+                gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                gl.useProgram(showProg);
+                bindQuad(showProg);
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, read.tex);
+                gl.uniform1i(showU.uDye, 0);
+                gl.uniform2f(showU.uTexel, 1 / simW, 1 / simH);
+                gl.uniform1f(showU.uTime, time);
+                gl.uniform2f(showU.uPar,
+                    (mouse.x - 0.5) * 0.7 + tiltX,
+                    (mouse.y - 0.5) * 0.7 + tiltY);
+                gl.uniform1f(showU.uChaos, chaos);
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+                // --- DOM 3D tilt ---
+                const rx = (mouse.y - 0.5) * 18 + tiltY * 12;
+                const ry = (mouse.x - 0.5) * 18 + tiltX * 12;
+                const rz = Math.sin(time * 0.6) * chaos * 4;
+                glassCard.style.transform =
+                    'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) +
+                    'deg) rotateZ(' + rz.toFixed(2) + 'deg) translateZ(' + (Math.sin(time * 0.8) * 14).toFixed(1) + 'px)';
+
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        })();
     </script>
 </body>
 
 </html>
-</CodeContent>
-<parameter name="EmptyFile">false
