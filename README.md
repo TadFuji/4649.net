@@ -26,13 +26,14 @@
 ## 📦 ホスティング・デプロイ
 
 このプロジェクトは **Cloudflare Workers Static Assets**（`4649-net` / Free プラン）でホスティングされています。  
+GitHub（`TadFuji/4649.net`）の `main` ブランチへプッシュすると、Cloudflare Workers Builds により自動で本番デプロイされます。  
 公開ファイルは `.assetsignore` により `index.html` と `ogp.png` のみに限定しています。
 
 ```bash
 # ローカルでプレビュー確認
 cd /Volumes/ROCKET_XTRM/coding/4649.net && npx wrangler dev
 
-# 本番へデプロイ
+# 手動で本番へデプロイする場合
 cd /Volumes/ROCKET_XTRM/coding/4649.net && wrangler deploy
 ```
 

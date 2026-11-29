@@ -34,5 +34,5 @@ done
 
 ## Known Notes & Constraints
 - **Subdomain DNS**: `A postiz.4649.net -> 162.43.75.196` (`proxied: false`) lives in the same Cloudflare zone and must not be modified or deleted during website changes.
-- **GitHub Auto-Deploy**: Not yet connected to Cloudflare Workers Builds (manual `wrangler deploy` is currently used; `main` branch on `TadFuji/4649.net`).
-- **Legacy Vercel**: Old Vercel project (`4649-net.vercel.app`) has not been deleted yet; DNS now routes `4649.net` and `www.4649.net` to Cloudflare Workers.
+- **GitHub Auto-Deploy**: Connected to Cloudflare Workers Builds (`trigger_uuid: 8b63ade1-1b60-4b85-a178-8d410bb841b6`, repo `TadFuji/4649.net`, branch `main`, build command empty, deploy command `npx --yes wrangler deploy`). Pushing to `main` automatically deploys to `4649-net`.
+- **Legacy Vercel**: Old Vercel project (`4649-net.vercel.app`) has not been deleted yet; DNS now routes `4649.net` and `www.4649.net` to Cloudflare Workers. (Scheduled removal of Vercel domain binding is set for 2026-12-06.)
