@@ -4,8 +4,7 @@
 
 ## 🌐 公開URL
 
-- **本番サイト**: [https://4649.net](https://4649.net)（DNS反映待ち）
-- **Vercel URL**: [https://4649-net.vercel.app](https://4649-net.vercel.app)
+- **本番サイト**: [https://4649.net](https://4649.net)（`https://www.4649.net` も対応）
 
 ## ✨ 特徴
 
@@ -24,10 +23,18 @@
 - WebGL 1/2（GLSL シェーダー、half-float ピンポンバッファ）
 - Google Fonts（Noto Sans JP）
 
-## 📦 デプロイ
+## 📦 ホスティング・デプロイ
 
-このプロジェクトは **Vercel** でホスティングされています。  
-`main` ブランチにプッシュすると自動デプロイされます。
+このプロジェクトは **Cloudflare Workers Static Assets**（`4649-net` / Free プラン）でホスティングされています。  
+公開ファイルは `.assetsignore` により `index.html` と `ogp.png` のみに限定しています。
+
+```bash
+# ローカルでプレビュー確認
+cd /Volumes/ROCKET_XTRM/coding/4649.net && npx wrangler dev
+
+# 本番へデプロイ
+cd /Volumes/ROCKET_XTRM/coding/4649.net && wrangler deploy
+```
 
 ## 📝 ライセンス
 

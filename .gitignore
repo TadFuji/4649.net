@@ -1,5 +1,7 @@
 .vercel
+.wrangler
 .env*.local
+.dev.vars*
 
 # Claude Code personal permission rules (may contain secrets)
 .claude/settings.local.json
